@@ -1,0 +1,256 @@
+{
+  "generatedBy": "node build.js",
+  "units": "mm, g, s, degrees",
+  "frame": "design/print frame: x forward (beak), y left wing, z up; print coordinates = design + printShift_mm",
+  "parameters": {
+    "rump": [
+      36,
+      0,
+      0.4,
+      15,
+      5.4,
+      4.8
+    ],
+    "chest": [
+      53,
+      0,
+      -0.3,
+      18.5,
+      7.8,
+      6.9
+    ],
+    "head": [
+      72.5,
+      0,
+      0.9,
+      10.5,
+      7,
+      6.2
+    ],
+    "beak": [
+      82.8,
+      0,
+      0,
+      3.6,
+      2.1,
+      1.6
+    ],
+    "bodyBlend": 7,
+    "beakBlend": 2.5,
+    "eyes": [
+      77.6,
+      2.4,
+      1.3,
+      0.55
+    ],
+    "hollow": true,
+    "wall": 1.2,
+    "voidRoofAngle": 52,
+    "voidRoofMargin": 0.6,
+    "tailTipX": 2.4,
+    "tailRootX": 31,
+    "tailTipHalfWidth": 2.4,
+    "tailRootHalfWidth": 6,
+    "tailThickness": 2.4,
+    "tailEdge": 1,
+    "tailRaiseDeg": 8,
+    "tailRootZ": 0.9,
+    "tailBlend": 4,
+    "holeX": 2.7,
+    "holeDiameter": 1.5,
+    "le": [
+      [
+        60,
+        3
+      ],
+      [
+        74,
+        27
+      ],
+      [
+        50,
+        68
+      ],
+      [
+        -40,
+        91
+      ]
+    ],
+    "te": [
+      [
+        43,
+        3
+      ],
+      [
+        39,
+        21
+      ],
+      [
+        14,
+        59
+      ],
+      [
+        -40,
+        91
+      ]
+    ],
+    "wingShiftX": 2.3,
+    "wingRootZ": 2.4,
+    "droop": 22,
+    "droopStart": 0.06,
+    "droopPower": 1.55,
+    "wingThicknessRoot": 2,
+    "wingThicknessTip": 1.5,
+    "wingEdge": 0.9,
+    "wingEdgeRound": 3,
+    "wingBlend": 3,
+    "podS": 0.95,
+    "ballDiameter": 12,
+    "ballClearance": 0.25,
+    "podTopGap": 0.5,
+    "podWall": 1.2,
+    "podDrop": 4,
+    "podBlend": 3
+  },
+  "mesh": {
+    "cellSize_mm": 0.32,
+    "triangles": 433820,
+    "vertices": 216916,
+    "closedManifold": true,
+    "eulerCharacteristic": 6,
+    "shells": "outer skin (genus 1: thread hole) + 3 sealed voids (body cavity, 2 ball pockets)"
+  },
+  "printShift_mm": [
+    -22.88,
+    0,
+    30.95
+  ],
+  "printSize_mm": [
+    127,
+    195.3,
+    38.4
+  ],
+  "volume_cm3": 16.7,
+  "plaMass_g": 20.7,
+  "ballDiameter_mm": 12,
+  "ballMassEach_g": 7.1,
+  "totalMass_g": 34.9,
+  "hangPoint_mm": [
+    2.87,
+    0,
+    6.07
+  ],
+  "hangPointPrint_mm": [
+    -20.01,
+    0,
+    37.01
+  ],
+  "withBalls": {
+    "centreOfMass_mm": [
+      1.61,
+      0,
+      -12.84
+    ],
+    "pitchDeg": 3.81,
+    "rollDeg": 0,
+    "comBelowHangPoint_mm": 18.9,
+    "rockingPeriods_s": {
+      "pitch": 0.65,
+      "roll": 1.07
+    }
+  },
+  "withoutBalls": {
+    "centreOfMass_mm": [
+      24.33,
+      0,
+      -5.36
+    ],
+    "pitchDeg": -62,
+    "rollDeg": 0,
+    "comBelowHangPoint_mm": 24.3,
+    "rockingPeriods_s": {
+      "pitch": 0.57,
+      "roll": 0.82
+    }
+  },
+  "pitchPerMmComShift_deg": 3.02,
+  "printing": {
+    "orientation": "belly down, exactly as exported",
+    "pauseAtZ_mm": 13.95,
+    "ballTopWhenSeatedZ_mm": 13.2,
+    "pocketCeilingBridge_mm": 12.5,
+    "note": "insert a pause (M601 / \"pause at height\") before the first layer printed at or above pauseAtZ_mm; both pockets must still be open in the layer preview just below it"
+  },
+  "sensitivity": [
+    {
+      "case": "nominal: 2 x 12 mm steel balls, PLA 1.24 g/cm3",
+      "totalMass_g": 34.9,
+      "pitchDeg": 3.8,
+      "rollDeg": 0,
+      "comBelowPivot_mm": 18.9
+    },
+    {
+      "case": "no balls (empty pearls)",
+      "totalMass_g": 20.7,
+      "pitchDeg": -62,
+      "rollDeg": 0,
+      "comBelowPivot_mm": 24.3
+    },
+    {
+      "case": "only one ball (left wing)",
+      "totalMass_g": 27.8,
+      "pitchDeg": -14.5,
+      "rollDeg": 52,
+      "comBelowPivot_mm": 28.7
+    },
+    {
+      "case": "printed part 5 % heavier (over-extrusion)",
+      "totalMass_g": 35.9,
+      "pitchDeg": 1.9,
+      "rollDeg": 0,
+      "comBelowPivot_mm": 18.7
+    },
+    {
+      "case": "printed part 5 % lighter (under-extrusion / gaps)",
+      "totalMass_g": 33.9,
+      "pitchDeg": 5.8,
+      "rollDeg": 0,
+      "comBelowPivot_mm": 19.2
+    },
+    {
+      "case": "PETG instead of PLA (1.27 g/cm3)",
+      "totalMass_g": 35.4,
+      "pitchDeg": 2.9,
+      "rollDeg": 0,
+      "comBelowPivot_mm": 18.8
+    },
+    {
+      "case": "stainless balls (7.70 g/cm3)",
+      "totalMass_g": 34.6,
+      "pitchDeg": 3,
+      "rollDeg": 0,
+      "comBelowPivot_mm": 18.8
+    },
+    {
+      "case": "11 mm balls instead of 12 mm",
+      "totalMass_g": 31.7,
+      "pitchDeg": -6.9,
+      "rollDeg": 0,
+      "comBelowPivot_mm": 18.1
+    },
+    {
+      "case": "0.5 g Blu-Tack under the beak",
+      "totalMass_g": 35.4,
+      "pitchDeg": 0.2,
+      "rollDeg": 0,
+      "comBelowPivot_mm": 18.8
+    },
+    {
+      "case": "0.25 g Blu-Tack under each pearl",
+      "totalMass_g": 35.4,
+      "pitchDeg": 5.1,
+      "rollDeg": 0,
+      "comBelowPivot_mm": 19.3
+    }
+  ]
+}

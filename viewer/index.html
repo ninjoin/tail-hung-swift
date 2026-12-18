@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tail-Hung Swift · interactive viewer</title>
+<style>
+  :root { --ink: #23262d; --mute: #5d636e; --accent: #3d5a9e; --red: #d33a2c; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; color: var(--ink);
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(120% 90% at 50% 30%, #fbfbf8 0%, #efefeb 55%, #e2e2dc 100%);
+  }
+  canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  canvas#c.drag { cursor: grabbing; }
+  canvas#c.over { cursor: pointer; }
+  .panel {
+    position: fixed; z-index: 2; box-sizing: border-box; width: 290px; padding: 12px 14px;
+    background: rgba(255, 255, 255, .88); border: 1px solid rgba(0, 0, 0, .07); border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(30, 35, 45, .10); backdrop-filter: blur(6px);
+  }
+  #info { top: 14px; left: 14px; }
+  #ctrl { top: 14px; right: 14px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 10px; color: var(--mute); font-size: 12.5px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td { padding: 2px 0; }
+  td + td { text-align: right; font-weight: 600; white-space: nowrap; }
+  #spark { display: block; width: 100%; height: 84px; margin-top: 8px; }
+  .note { margin: 6px 0 0; color: var(--mute); font-size: 11.5px; }
+  .src { margin: 6px 0 0; font-size: 12px; }
+  .src a { color: var(--accent); }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+  button {
+    font: inherit; font-size: 13px; padding: 7px 8px; border-radius: 8px; border: 1px solid #c9ccd3;
+    background: #fff; color: var(--ink); cursor: pointer; text-align: left;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  button:hover { background: #f1f4fa; border-color: #9fb0d0; }
+  button.wide { grid-column: 1 / -1; }
+  kbd {
+    font: 11px ui-monospace, Menlo, Consolas, monospace; color: var(--mute); background: #fafafa;
+    border: 1px solid #d5d7dc; border-bottom-width: 2px; border-radius: 4px; padding: 0 4px;
+  }
+  label.ck { display: flex; align-items: center; gap: 8px; margin: 7px 0; cursor: pointer; }
+  label.ck kbd { margin-left: auto; }
+  .sl { margin: 6px 0 8px; }
+  .sl .top { display: flex; justify-content: space-between; font-size: 13px; }
+  .sl output { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sl input { width: 100%; margin: 4px 0 0; accent-color: var(--accent); }
+  .sl input:disabled { opacity: .4; }
+  .sl small { display: block; color: var(--mute); font-size: 11.5px; }
+  summary { cursor: pointer; font-weight: 600; margin: 0 0 8px; color: var(--mute); font-size: 12.5px; }
+  details:not([open]) summary { margin: 0; }
+  #legend { display: none; font-size: 11.5px; color: var(--mute); margin: -3px 0 6px 26px; }
+  #legend.on { display: block; }
+  .com {
+    display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid #222; vertical-align: -1px;
+    background: conic-gradient(#111 0 25%, #fff 0 50%, #111 0 75%, #fff 0);
+  }
+  #hint {
+    position: fixed; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 7px 14px;
+    border-radius: 20px; background: rgba(35, 38, 45, .78); color: #fff; font-size: 13px; white-space: nowrap;
+    transition: background .2s; pointer-events: none;
+  }
+  #hint.toast { background: rgba(61, 90, 158, .94); }
+  #loading {
+    position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 8px; background: #f3f3ef; font-size: 18px;
+  }
+  #loading small { color: var(--mute); font-size: 13px; }
+  #loading.err { color: #a3241a; }
+  @media (max-width: 860px) {
+    .panel { width: 236px; font-size: 12.5px; }
+    p.sub, #spark, .note { display: none; }
+    #hint { white-space: normal; width: 80%; text-align: center; }
+  }
+  @media (pointer: coarse) { kbd { display: none; } }
+  @media (max-width: 580px) {
+    #info { width: auto; right: 14px; }
+    #ctrl { top: auto; bottom: 64px; left: 14px; right: 14px; width: auto; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="info" class="panel">
+  <h1>Tail-Hung Swift</h1>
+  <p class="sub">The mirror image of the beak-balancing eagle: it hangs from the very tip of its tail and still
+    flies level. A steel ball hidden in each wingtip pearl puts the centre of mass right under the thread.</p>
+  <table>
+    <tr><td>Pitch now</td><td id="oPitch">–</td></tr>
+    <tr><td>Roll now</td><td id="oRoll">–</td></tr>
+    <tr><td>Resting pitch</td><td id="oRest">–</td></tr>
+    <tr><td>CoM below the hole</td><td id="oDepth">–</td></tr>
+    <tr><td>Total mass</td><td id="oMass">–</td></tr>
+    <tr><td>Pitch / roll period</td><td id="oPer">–</td></tr>
+  </table>
+  <canvas id="spark" aria-label="Pitch over the last 10 seconds"></canvas>
+  <p class="note" id="stats"></p>
+  <p class="src"><a href="https://github.com/ninjoin/tail-hung-swift">How it works &amp; print files ↗</a></p>
+</div>
+
+<div id="ctrl" class="panel"><details id="ctrlBox" open><summary>Controls</summary>
+  <div class="btns">
+    <button id="bTap">Tap the beak <kbd>T</kbd></button>
+    <button id="bSpin">Spin it <kbd>S</kbd></button>
+    <button id="bLevel" class="wide">Hold it level, then let go <kbd>L</kbd></button>
+  </div>
+  <label class="ck"><input type="checkbox" id="cBalls" checked> Steel balls in the pearls <kbd>B</kbd></label>
+  <div class="sl">
+    <div class="top"><span>Mass of each ball</span><output id="vBall"></output></div>
+    <input type="range" id="sBall" min="0.5" max="15" step="0.1" value="7.1">
+    <small id="vBallNote"></small>
+  </div>
+  <div class="sl">
+    <div class="top"><span>Blu-Tack under the beak</span><output id="vTack"></output></div>
+    <input type="range" id="sTack" min="0" max="2" step="0.05" value="0">
+    <small>trim weight: a little lowers the nose</small>
+  </div>
+  <label class="ck"><input type="checkbox" id="cXray"> X-ray view <kbd>X</kbd></label>
+  <div id="legend"><span class="com"></span> centre of mass &nbsp;<span style="color:var(--red)">●</span> thread hole<br>
+    <span style="color:var(--red)">┆</span> plumb line straight down from the hole</div>
+  <label class="ck"><input type="checkbox" id="cSlow"> Slow motion (¼×) <kbd>M</kbd></label>
+  <div class="btns" style="margin: 8px 0 0"><button id="bReset" class="wide">Reset everything <kbd>R</kbd></button></div>
+</details></div>
+
+<div id="hint">Drag to orbit · scroll or pinch to zoom · click the bird to flick it</div>
+<div id="loading"><div id="loadMsg">Building the swift…</div><small>meshing the 3-D model in your browser</small></div>
+
+<script src="../src/geometry.js"></script>
+<script src="../src/mesher.js"></script>
+<script src="../src/massprops.js"></script>
+<script src="../src/physics.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>
